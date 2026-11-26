@@ -44,53 +44,6 @@
       overflow-x: hidden;
     }
 
-    #intro-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    #intro-overlay video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      pointer-events: none;
-    }
-
-    #shatter-container {
-      position: fixed;
-      inset: 0;
-      z-index: 100000;
-      pointer-events: none;
-      display: none;
-      overflow: hidden;
-    }
-
-    .glass-shard {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 0 15px rgba(168, 85, 247, 0.3);
-      backdrop-filter: blur(2px);
-      opacity: 0;
-    }
-
-    @keyframes fallAndScatter {
-      0% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(0deg) scale(1);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--tx), var(--ty)) rotate(var(--trot)) scale(0.4);
-      }
-    }
-
     .hero-reveal-container {
       position: relative;
       overflow: hidden;
@@ -166,12 +119,6 @@
 </head>
 <body class="bg-cyberBg text-slate-100 font-sans antialiased selection:bg-cyberPurple selection:text-white">
 
-  <!-- OVERLAY DO VÍDEO INICIAL -->
-  <div id="intro-overlay">
-    <video id="intro-video" src="./cena_guerra_soldado_espiga.mp4" autoplay muted playsinline></video>
-  </div>
-
-  <div id="shatter-container"></div>
   <canvas id="cyber-canvas"></canvas>
 
   <!-- NAVEGAÇÃO RESPONSIVA -->
@@ -657,70 +604,6 @@
       });
     }
 
-    const introOverlay = document.getElementById('intro-overlay');
-    const introVideo = document.getElementById('intro-video');
-    const shatterContainer = document.getElementById('shatter-container');
-
-    let introActive = true; 
-
-    introVideo.play().catch(e => {
-      introVideo.muted = true;
-      introVideo.play();
-    });
-
-    introVideo.addEventListener('pause', () => {
-      if (introActive) introVideo.play();
-    });
-
-    function triggerGlassShatter() {
-      if (!introActive) return;
-      introActive = false; 
-
-      introOverlay.style.display = 'none';
-      shatterContainer.style.display = 'block';
-
-      const cols = 10;
-      const rows = 6;
-      const width = window.innerWidth / cols;
-      const height = window.innerHeight / rows;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const shard = document.createElement('div');
-          shard.classList.add('glass-shard');
-
-          shard.style.width = `${width + 2}px`;
-          shard.style.height = `${height + 2}px`;
-          shard.style.left = `${c * width}px`;
-          shard.style.top = `${r * height}px`;
-
-          const tx = (Math.random() - 0.5) * 600;
-          const ty = Math.random() * 500 + 400;
-          const trot = (Math.random() - 0.5) * 360;
-          
-          const duration = Math.random() * 1.2 + 1.2;
-
-          shard.style.setProperty('--tx', `${tx}px`);
-          shard.style.setProperty('--ty', `${ty}px`);
-          shard.style.setProperty('--trot', `${trot}deg`);
-          shard.style.animation = `fallAndScatter ${duration}s cubic-bezier(0.25, 1, 0.5, 1) forwards`;
-
-          shatterContainer.appendChild(shard);
-        }
-      }
-
-      setTimeout(() => {
-        shatterContainer.remove();
-        updateCursorStyle(); 
-        initScrollReveal(); 
-      }, 2800);
-    }
-
-    introVideo.addEventListener('ended', triggerGlassShatter);
-    setTimeout(() => {
-      if (introActive) triggerGlassShatter();
-    }, 10500);
-
     function initScrollReveal() {
       const observerOptions = {
         root: null,
@@ -738,6 +621,8 @@
 
       document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
     }
+
+    initScrollReveal();
 
     const modal = document.getElementById('image-modal');
     const modalImg = document.getElementById('modal-img');
@@ -818,13 +703,10 @@
       cCtx.drawImage(milhoSprite, 0, 0, fWidth, fHeight, 0, 0, size, size);
       customCursorUrl = cCanvas.toDataURL('image/png');
 
-      if (!introActive) {
-        updateCursorStyle();
-      }
+      updateCursorStyle();
     };
 
     function updateCursorStyle() {
-      if (introActive) return;
       if (window.innerWidth > 768 && charSelector.value === 'soldado' && customCursorUrl) {
         document.body.style.cursor = `url(${customCursorUrl}) 19 19, auto`;
       } else {
@@ -905,8 +787,6 @@
     }
 
     window.addEventListener('click', (e) => {
-      if (introActive) return; 
-
       const activeChar = charSelector ? charSelector.value : 'soldado';
 
       if (activeChar === 'luffy') {
@@ -920,7 +800,7 @@
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (introActive || window.innerWidth <= 768) return; 
+      if (window.innerWidth <= 768) return;
 
       mouse.prevX = mouse.x;
       mouse.prevY = mouse.y;
@@ -1003,7 +883,7 @@
     function animate(now) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      if (!introActive && window.innerWidth > 768) {
+      if (window.innerWidth > 768) {
         if (mouse.active) {
           globalRotation += 0.02;
           
