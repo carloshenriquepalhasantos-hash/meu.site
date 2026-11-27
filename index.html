@@ -131,10 +131,19 @@
     }
 
     #site-visit-link {
-      width: 36px;
-      height: 36px;
-      border: 1px solid rgba(6, 182, 212, 0.8);
-      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid rgba(6, 182, 212, 0.7);
+      border-radius: 9999px;
+      background: rgba(9, 10, 15, 0.42);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.25);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
       text-decoration: none;
     }
 
@@ -153,14 +162,14 @@
     #orbital-3d-stage.is-focused #site-focus-close {
       opacity: 1;
       pointer-events: auto;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(var(--focus-close-x, 0px), var(--focus-close-y, 0px)) translate(-50%, -50%) scale(1);
       visibility: visible;
     }
 
     #orbital-3d-stage.has-selection #site-visit-link {
       opacity: 1;
       visibility: visible;
-      transform: translate(-50%, -50%) scale(1);
+      transform: translate(var(--visit-x, 0px), var(--visit-y, 0px)) translate(-50%, -50%) scale(1);
     }
 
     #orbital-3d-stage.visit-ready #site-visit-link {
@@ -478,6 +487,7 @@
       </button>
       <a id="site-visit-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Visitar site selecionado">
         <i data-lucide="external-link" aria-hidden="true"></i>
+        <span>Visitar</span>
       </a>
     </div>
   </section>
@@ -1630,9 +1640,9 @@
         canvas.setAttribute(
           'aria-label',
           focusedOrbit
-            ? `${focusedOrbit.userData.project.title} centralizado e reto. Arraste para girar o cartão; use o ícone de visita ou o botão X.`
+            ? `${focusedOrbit.userData.project.title} centralizado e reto. Arraste para girar o cartão; use o botão Visitar acima do cartão ou o botão X.`
             : selectedOrbit
-              ? `${selectedOrbit.userData.project.title} selecionado. Use o ícone no centro para visitar ou clique duas vezes para centralizar.`
+              ? `${selectedOrbit.userData.project.title} selecionado. Use o botão Visitar acima do cartão ou clique duas vezes para centralizar.`
               : 'Arraste os cartões para girar os sites. Clique duas vezes em um site para centralizá-lo.'
         );
         pressedOrbit = null;
@@ -1755,6 +1765,65 @@
             : isSelected ? mesh.userData.selectedScale : mesh.userData.baseScale;
           mesh.scale.lerp(targetScale, 0.14);
         });
+
+        if (selectedOrbit) {
+          const mesh = selectedOrbit.userData.mesh;
+          if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+          const bounds = mesh.geometry.boundingBox;
+          let left = Infinity;
+          let right = -Infinity;
+          let top = -Infinity;
+
+          for (let corner = 0; corner < 8; corner++) {
+            closeButtonWorldPosition.set(
+              corner & 1 ? bounds.max.x : bounds.min.x,
+              corner & 2 ? bounds.max.y : bounds.min.y,
+              corner & 4 ? bounds.max.z : bounds.min.z
+            );
+            mesh.localToWorld(closeButtonWorldPosition);
+            projectedPosition.copy(closeButtonWorldPosition).project(camera);
+            left = Math.min(left, projectedPosition.x);
+            right = Math.max(right, projectedPosition.x);
+            top = Math.max(top, projectedPosition.y);
+          }
+
+          const stageWidth = stage.clientWidth;
+          const stageHeight = stage.clientHeight;
+          const topY = ((1 - top) / 2) * stageHeight;
+          const closeX = `${THREE.MathUtils.clamp(
+            ((right + 1) / 2) * stageWidth,
+            16,
+            stageWidth - 16
+          ).toFixed(2)}px`;
+          const closeY = `${THREE.MathUtils.clamp(topY, 16, stageHeight - 16).toFixed(2)}px`;
+          const visitHalfWidth = visitSiteLink.offsetWidth / 2;
+          const visitHalfHeight = visitSiteLink.offsetHeight / 2;
+          const visitX = `${THREE.MathUtils.clamp(
+            ((left + right + 2) / 4) * stageWidth,
+            visitHalfWidth + 4,
+            stageWidth - visitHalfWidth - 4
+          ).toFixed(2)}px`;
+          const visitY = `${THREE.MathUtils.clamp(
+            topY - visitHalfHeight - 4,
+            visitHalfHeight + 4,
+            stageHeight - visitHalfHeight - 4
+          ).toFixed(2)}px`;
+
+          if (focusedOrbit) {
+            if (stage.style.getPropertyValue('--focus-close-x') !== closeX) {
+              stage.style.setProperty('--focus-close-x', closeX);
+            }
+            if (stage.style.getPropertyValue('--focus-close-y') !== closeY) {
+              stage.style.setProperty('--focus-close-y', closeY);
+            }
+          }
+          if (stage.style.getPropertyValue('--visit-x') !== visitX) {
+            stage.style.setProperty('--visit-x', visitX);
+          }
+          if (stage.style.getPropertyValue('--visit-y') !== visitY) {
+            stage.style.setProperty('--visit-y', visitY);
+          }
+        }
 
         renderer.render(scene, camera);
       }
