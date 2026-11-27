@@ -33,6 +33,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preload" as="image" href="./eu/Retrato Tech com VS Code no Windows 10.png">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 
   <!-- Importação do arquivo de configuração seguro -->
   <script src="./config.js"></script>
@@ -42,6 +51,277 @@
       background-color: #090a0f;
       color: #f1f5f9;
       overflow-x: hidden;
+    }
+
+    section[id] {
+      scroll-margin-top: 5rem;
+    }
+
+    body.has-home-intro > section:not(#home-intro),
+    body.has-home-intro > footer {
+      display: none;
+    }
+
+    body:not(.has-home-intro) > #home-intro {
+      display: none;
+    }
+
+    #home-intro {
+      position: relative;
+      min-height: calc(100vh - 5rem);
+      min-height: calc(100svh - 5rem);
+      margin-top: 5rem;
+      overflow: hidden;
+      background: #090a0f;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 500ms ease, transform 500ms ease;
+    }
+
+    #home-intro > img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+
+    #orbital-3d-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #orbital-3d-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: auto;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #site-focus-close,
+    #site-visit-link {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(9, 10, 15, 0.82);
+      color: #fff;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.85);
+      visibility: hidden;
+      transition: opacity 180ms ease, transform 180ms ease, background 180ms ease, visibility 180ms ease;
+    }
+
+    #site-focus-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(168, 85, 247, 0.7);
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.35);
+    }
+
+    #site-visit-link {
+      width: 36px;
+      height: 36px;
+      border: 1px solid rgba(6, 182, 212, 0.8);
+      box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+      text-decoration: none;
+    }
+
+    #site-focus-close:hover,
+    #site-visit-link:hover {
+      background: #6d28d9;
+    }
+
+    #site-focus-close svg,
+    #site-visit-link svg {
+      width: 16px;
+      height: 16px;
+      stroke-width: 2.5;
+    }
+
+    #orbital-3d-stage.is-focused #site-focus-close {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+      visibility: visible;
+    }
+
+    #orbital-3d-stage.has-selection #site-visit-link {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #orbital-3d-stage.visit-ready #site-visit-link {
+      pointer-events: auto;
+    }
+
+    #home-intro::after {
+      position: absolute;
+      inset: 65% 0 0;
+      z-index: 2;
+      content: "";
+      background: linear-gradient(transparent, rgba(9, 10, 15, 0.55));
+      pointer-events: none;
+    }
+
+    #home-intro.is-leaving,
+    #home-intro.is-arriving {
+      opacity: 0;
+      transform: scale(1.025);
+      pointer-events: none;
+    }
+
+    .screen-switcher {
+      position: fixed;
+      z-index: 60;
+      bottom: 20px;
+      left: 50%;
+      display: flex;
+      gap: 8px;
+      transform: translateX(-50%);
+    }
+
+    .screen-switcher-bubble {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+      width: 32px;
+      height: 32px;
+      overflow: hidden;
+      border: 1px solid rgba(168, 85, 247, 0.9);
+      border-radius: 50%;
+      background: linear-gradient(145deg, #a855f7, #6d28d9);
+      box-shadow: 0 3px 0 #4c1d95, 0 0 14px rgba(168, 85, 247, 0.65);
+      pointer-events: none;
+      transform: translateX(0);
+      transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .screen-switcher.is-site-active .screen-switcher-bubble {
+      transform: translateX(40px);
+    }
+
+    .screen-switcher-bubble::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(216, 180, 254, 0.95), rgba(168, 85, 247, 0.75));
+      opacity: 0;
+      pointer-events: none;
+      transform: scaleY(0.05);
+      transform-origin: bottom;
+    }
+
+    .screen-switcher.is-transitioning .screen-switcher-bubble::after {
+      animation: switcher-bubble-fill 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes switcher-bubble-fill {
+      0% {
+        opacity: 0.95;
+        transform: scaleY(0.05);
+      }
+
+      65% {
+        opacity: 0.9;
+        transform: scaleY(1.12);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scaleY(1);
+      }
+    }
+
+    .screen-switcher button {
+      display: grid;
+      position: relative;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(51, 65, 85, 0.8), rgba(15, 23, 42, 0.9));
+      color: #cbd5e1;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 0 8px rgba(168, 85, 247, 0.15);
+      cursor: pointer;
+      isolation: isolate;
+      overflow: visible;
+      z-index: 1;
+      transform: perspective(100px) rotateX(8deg);
+      transition: transform 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+
+    .screen-switcher button > svg {
+      position: relative;
+      z-index: 1;
+    }
+
+    .screen-switcher button svg {
+      width: 13px;
+      height: 13px;
+      stroke-width: 2.5;
+    }
+
+    .screen-switcher button[aria-pressed="true"] {
+      border-color: transparent;
+      background: transparent;
+      color: #fff;
+      box-shadow: none;
+    }
+
+    .screen-switcher button:hover {
+      transform: perspective(100px) rotateX(0) translateY(-2px);
+    }
+
+    body.site-revealed > section:not(#home-intro),
+    body.site-revealed > footer {
+      animation: site-screen-reveal 600ms ease both;
+    }
+
+    @keyframes site-screen-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #home-intro,
+      .screen-switcher button,
+      .screen-switcher-bubble,
+      #site-focus-close,
+      #site-visit-link {
+        transition-duration: 1ms;
+      }
+
+      .screen-switcher.is-transitioning .screen-switcher-bubble::after {
+        animation-duration: 1ms;
+      }
+
+      body.site-revealed > section:not(#home-intro),
+      body.site-revealed > footer {
+        animation: none;
+      }
     }
 
     .hero-reveal-container {
@@ -117,7 +397,7 @@
     }
   </style>
 </head>
-<body class="bg-cyberBg text-slate-100 font-sans antialiased selection:bg-cyberPurple selection:text-white">
+<body class="bg-cyberBg text-slate-100 font-sans antialiased selection:bg-cyberPurple selection:text-white has-home-intro">
 
   <canvas id="cyber-canvas"></canvas>
 
@@ -189,48 +469,72 @@
     </div>
   </header>
 
+  <section id="home-intro" aria-label="Tela inicial">
+    <img src="./eu/Retrato Tech com VS Code no Windows 10.png" alt="Retrato Tech com VS Code no Windows 10">
+    <div id="orbital-3d-stage" aria-label="Quatro sites em cartões 3D interativos">
+      <canvas id="orbital-3d-canvas" aria-label="Arraste os cartões. Clique duas vezes para centralizar um site." tabindex="0"></canvas>
+      <button id="site-focus-close" type="button" aria-label="Voltar aos sites em órbita">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+      <a id="site-visit-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Visitar site selecionado">
+        <i data-lucide="external-link" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <nav class="screen-switcher" aria-label="Alternar entre telas">
+    <span class="screen-switcher-bubble" aria-hidden="true"></span>
+    <button id="show-intro-btn" type="button" aria-label="Voltar à foto inicial" aria-pressed="true">
+      <i data-lucide="image" aria-hidden="true"></i>
+    </button>
+    <button id="show-site-btn" type="button" aria-label="Abrir o conteúdo do site" aria-pressed="false">
+      <i data-lucide="arrow-right" aria-hidden="true"></i>
+    </button>
+  </nav>
+
   <!-- HERO SECTION -->
-  <section class="hero-reveal-container pt-32 sm:pt-40 pb-16 sm:pb-20 bg-grid min-h-[90vh] sm:min-h-screen flex items-center relative">
+  <section id="site-top" class="hero-reveal-container pt-20 sm:pt-40 pb-16 sm:pb-20 bg-grid min-h-[90vh] sm:min-h-screen flex items-center relative">
     <div id="revealed-layer"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 items-center relative z-20 w-full">
-      <div class="lg:col-span-7 space-y-6 reveal-on-scroll text-center lg:text-left">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-6 sm:gap-12 items-center relative z-20 w-full">
+      <div class="lg:col-span-7 space-y-4 sm:space-y-6 reveal-on-scroll text-center lg:text-left">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyberPurple/10 border border-cyberBorder text-cyberPurple text-[11px] sm:text-xs font-bold uppercase tracking-wider">
           <span class="w-2 h-2 rounded-full bg-cyberCyan animate-pulse"></span>
           Product Designer & Full-Stack Developer
         </div>
 
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+        <h1 class="text-2xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
           Transformando ideias brutas em <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyberPurple to-cyberCyan">experiências digitais</span>.
         </h1>
 
-        <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0">
+        <p class="text-slate-400 text-sm sm:text-lg max-w-2xl mx-auto lg:mx-0">
           Desenvolvedor Full-Stack, Product Designer e Ilustrador com sólida experiência em design gráfico, automação de sistemas, IA e cibersegurança.
         </p>
 
         <div class="flex flex-col sm:flex-row flex-wrap justify-center lg:justify-start gap-4 pt-2">
-          <a href="#trajetoria" class="w-full sm:w-auto text-center px-8 py-4 rounded-xl bg-cyberPurple text-white font-bold hover:bg-purple-600 transition-all shadow-lg shadow-cyberPurple/25">
+          <a href="#trajetoria" class="w-full sm:w-auto text-center px-8 py-2.5 sm:py-4 rounded-xl bg-cyberPurple text-white font-bold hover:bg-purple-600 transition-all shadow-lg shadow-cyberPurple/25">
             Ver Linha do Tempo
           </a>
-          <a href="#contato" class="w-full sm:w-auto text-center px-8 py-4 rounded-xl bg-cyberCard border border-cyberBorder text-slate-200 font-bold hover:border-cyberPurple transition-all">
+          <a href="#contato" class="w-full sm:w-auto text-center px-8 py-2.5 sm:py-4 rounded-xl bg-cyberCard border border-cyberBorder text-slate-200 font-bold hover:border-cyberPurple transition-all">
             Contato
           </a>
         </div>
       </div>
 
       <div class="lg:col-span-5 flex justify-center reveal-on-scroll">
-        <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl bg-cyberCard border border-cyberBorder p-4 shadow-2xl">
-          <div class="w-full h-full rounded-2xl bg-gradient-to-br from-cyberPurple/20 to-cyberCyan/20 flex flex-col items-center justify-center p-6 text-center space-y-4">
-            <div class="w-20 h-20 rounded-full border-2 border-cyberPurple overflow-hidden shadow-lg shadow-cyberPurple/30 bg-cyberBg">
+        <div class="relative w-56 h-auto min-h-56 sm:w-64 sm:min-h-64 lg:w-80 lg:h-80 rounded-3xl bg-cyberCard border border-cyberBorder p-2 sm:p-3 lg:p-4 shadow-2xl">
+          <div class="w-full h-full rounded-2xl bg-gradient-to-br from-cyberPurple/20 to-cyberCyan/20 flex flex-col items-center justify-center p-3 sm:p-4 lg:p-6 text-center space-y-2 sm:space-y-3 lg:space-y-4">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full border-2 border-cyberPurple overflow-hidden shadow-lg shadow-cyberPurple/30 bg-cyberBg">
               <img src="./eu/carlos_perfil.png" alt="Carlos Henrique Palha" class="w-full h-full object-cover">
             </div>
             <div>
-              <h3 class="text-base sm:text-lg font-bold text-white">Carlos Henrique Palha Santos</h3>
+              <h3 class="text-sm sm:text-base lg:text-lg font-bold text-white">Carlos Henrique Palha Santos</h3>
               <p class="text-xs text-cyberCyan">Chapecó - SC, Brasil</p>
             </div>
             <div class="flex flex-wrap justify-center gap-1.5">
               <span class="px-2 py-0.5 rounded-full bg-cyberBg border border-cyberBorder text-[10px] text-slate-300">Flutter</span>
               <span class="px-2 py-0.5 rounded-full bg-cyberBg border border-cyberBorder text-[10px] text-slate-300">Python</span>
+              <span class="px-2 py-0.5 rounded-full bg-cyberBg border border-cyberBorder text-[10px] text-slate-300">SQL</span>
               <span class="px-2 py-0.5 rounded-full bg-cyberBg border border-cyberBorder text-[10px] text-slate-300">Design Gráfico</span>
               <span class="px-2 py-0.5 rounded-full bg-cyberBg border border-cyberBorder text-[10px] text-slate-300">Automações</span>
             </div>
@@ -260,7 +564,7 @@
           </div>
           <h4 class="font-bold text-white text-base">Mobile & Frontend</h4>
           <p class="text-xs text-slate-400 leading-relaxed">
-            Desenvolvimento multiplataforma escalável com Flutter, Dart, React, TypeScript, Next.js, Tailwind CSS e HTML5 com foco em interfaces imersivas em Dark Mode.
+            Desenvolvimento multiplataforma com Flutter e Dart; interfaces com React, TypeScript, JavaScript, Next.js, Tailwind CSS, HTML5 e CSS3, com foco em experiências responsivas.
           </p>
         </div>
 
@@ -358,7 +662,7 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div class="group relative rounded-2xl overflow-hidden bg-cyberCard border border-cyberBorder hover:border-cyberPurple transition-all shadow-xl cursor-pointer reveal-on-scroll gallery-item" data-src="./artes_behance/luff.png" data-title="Luffy Concept" data-desc="Ilustração Digital / Fanart">
           <div class="h-60 sm:h-64 w-full bg-black/40 flex items-center justify-center p-4">
-            <img src="./artes_behance/luff.png" alt="Luffy Artwork" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            <img src="./artes_behance/luff.png" alt="Luffy Artwork" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
           </div>
           <div class="gallery-info-bar p-4 flex items-center justify-between bg-cyberCard/90 backdrop-blur-sm border-t border-cyberBorder">
             <div>
@@ -371,7 +675,7 @@
 
         <div class="group relative rounded-2xl overflow-hidden bg-cyberCard border border-cyberBorder hover:border-cyberPurple transition-all shadow-xl cursor-pointer reveal-on-scroll gallery-item" data-src="./artes_behance/zoro.png" data-title="Zoro Artwork" data-desc="Ilustração / Personagem">
           <div class="h-60 sm:h-64 w-full bg-black/40 flex items-center justify-center p-4">
-            <img src="./artes_behance/zoro.png" alt="Zoro Artwork" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            <img src="./artes_behance/zoro.png" alt="Zoro Artwork" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
           </div>
           <div class="gallery-info-bar p-4 flex items-center justify-between bg-cyberCard/90 backdrop-blur-sm border-t border-cyberBorder">
             <div>
@@ -384,7 +688,7 @@
 
         <div class="group relative rounded-2xl overflow-hidden bg-cyberCard border border-cyberBorder hover:border-cyberPurple transition-all shadow-xl cursor-pointer reveal-on-scroll gallery-item" data-src="./artes_behance/fin kake.png" data-title="Fin Kake Style" data-desc="Conceito Artístico">
           <div class="h-60 sm:h-64 w-full bg-black/40 flex items-center justify-center p-4">
-            <img src="./artes_behance/fin kake.png" alt="Fin Kake Artwork" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            <img src="./artes_behance/fin kake.png" alt="Fin Kake Artwork" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
           </div>
           <div class="gallery-info-bar p-4 flex items-center justify-between bg-cyberCard/90 backdrop-blur-sm border-t border-cyberBorder">
             <div>
@@ -397,7 +701,7 @@
 
         <div class="group relative rounded-2xl overflow-hidden bg-cyberCard border border-cyberBorder hover:border-cyberPurple transition-all shadow-xl cursor-pointer reveal-on-scroll gallery-item" data-src="./artes_behance/arvore.png" data-title="Estudo Paisagem 01" data-desc="Cenário Impressionista">
           <div class="h-60 sm:h-64 w-full bg-black/40 flex items-center justify-center p-4">
-            <img src="./artes_behance/arvore.png" alt="Paisagem Árvore" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            <img src="./artes_behance/arvore.png" alt="Paisagem Árvore" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
           </div>
           <div class="gallery-info-bar p-4 flex items-center justify-between bg-cyberCard/90 backdrop-blur-sm border-t border-cyberBorder">
             <div>
@@ -410,7 +714,7 @@
 
         <div class="group relative rounded-2xl overflow-hidden bg-cyberCard border border-cyberBorder hover:border-cyberPurple transition-all shadow-xl cursor-pointer reveal-on-scroll gallery-item sm:col-span-2 lg:col-span-2" data-src="./artes_behance/arvore 2.png" data-title="Estudo Paisagem 02 (Van Gogh Style)" data-desc="Texturas e Atmosfera Visual">
           <div class="h-60 sm:h-64 w-full bg-black/40 flex items-center justify-center p-4">
-            <img src="./artes_behance/arvore 2.png" alt="Paisagem Árvore 2" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
+            <img src="./artes_behance/arvore 2.png" alt="Paisagem Árvore 2" loading="lazy" decoding="async" class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-500">
           </div>
           <div class="gallery-info-bar p-4 flex items-center justify-between bg-cyberCard/90 backdrop-blur-sm border-t border-cyberBorder">
             <div>
@@ -513,10 +817,10 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         <!-- OPÇÃO 1: PRIVACIDADE -->
-        <a href="privacy.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-cyberCyan transition-all group flex flex-col justify-between space-y-4">
+        <a id="privacy-return-target" href="privacy.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-cyberCyan transition-all group flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-10 h-10 rounded-xl bg-cyberCyan/10 border border-cyberCyan/30 flex items-center justify-center text-cyberCyan group-hover:scale-110 transition-transform">
-              <i data-lucide="shield-text" class="w-5 h-5"></i>
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
             </div>
             <h3 class="font-bold text-white text-base group-hover:text-cyberCyan transition-colors">Política de Privacidade</h3>
             <p class="text-xs text-slate-400 leading-relaxed">
@@ -529,7 +833,7 @@
         </a>
 
         <!-- OPÇÃO 2: TERMOS -->
-        <a href="terms.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-cyberPurple transition-all group flex flex-col justify-between space-y-4">
+        <a id="terms-return-target" href="terms.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-cyberPurple transition-all group flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-10 h-10 rounded-xl bg-cyberPurple/10 border border-cyberPurple/30 flex items-center justify-center text-cyberPurple group-hover:scale-110 transition-transform">
               <i data-lucide="file-text" class="w-5 h-5"></i>
@@ -545,7 +849,7 @@
         </a>
 
         <!-- OPÇÃO 3: EXCLUSÃO DE DADOS -->
-        <a href="data-deletion.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-red-400/50 transition-all group flex flex-col justify-between space-y-4">
+        <a id="data-deletion-return-target" href="data-deletion.html" class="p-6 rounded-2xl bg-cyberBg border border-cyberBorder hover:border-red-400/50 transition-all group flex flex-col justify-between space-y-4">
           <div class="space-y-3">
             <div class="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400 group-hover:scale-110 transition-transform">
               <i data-lucide="trash-2" class="w-5 h-5"></i>
@@ -574,6 +878,123 @@
   <!-- SCRIPT DE CONTROLE -->
   <script>
     lucide.createIcons();
+
+    const homeIntro = document.getElementById('home-intro');
+    const showIntroBtn = document.getElementById('show-intro-btn');
+    const showSiteBtn = document.getElementById('show-site-btn');
+    const screenSwitcher = document.querySelector('.screen-switcher');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const screenTransitionDuration = prefersReducedMotion ? 1 : 500;
+    let screenTransitionPending = false;
+    let switcherTransitionTimer = 0;
+
+    function updateScreenButtons(showingIntro) {
+      const wasShowingIntro = showIntroBtn.getAttribute('aria-pressed') === 'true';
+      showIntroBtn.setAttribute('aria-pressed', String(showingIntro));
+      showSiteBtn.setAttribute('aria-pressed', String(!showingIntro));
+      screenSwitcher.classList.toggle('is-site-active', !showingIntro);
+      if (wasShowingIntro === showingIntro) return;
+
+      window.clearTimeout(switcherTransitionTimer);
+      screenSwitcher.classList.remove('is-transitioning');
+      void screenSwitcher.offsetWidth;
+      screenSwitcher.classList.add('is-transitioning');
+      switcherTransitionTimer = window.setTimeout(() => {
+        screenSwitcher.classList.remove('is-transitioning');
+      }, prefersReducedMotion ? 50 : 700);
+    }
+
+    function showSite(afterReveal) {
+      if (!document.body.classList.contains('has-home-intro')) {
+        if (afterReveal) afterReveal();
+        return;
+      }
+
+      if (screenTransitionPending) return;
+      screenTransitionPending = true;
+      updateScreenButtons(false);
+      homeIntro.classList.add('is-leaving');
+
+      window.setTimeout(() => {
+        document.body.classList.remove('has-home-intro');
+        document.body.classList.add('site-revealed');
+        homeIntro.classList.remove('is-leaving');
+        window.scrollTo(0, 0);
+        screenTransitionPending = false;
+        if (afterReveal) afterReveal();
+      }, screenTransitionDuration);
+    }
+
+    function showIntro() {
+      if (document.body.classList.contains('has-home-intro') || screenTransitionPending) return;
+
+      screenTransitionPending = true;
+      homeIntro.classList.add('is-arriving');
+      document.body.classList.add('has-home-intro');
+      document.body.classList.remove('site-revealed');
+      window.scrollTo(0, 0);
+
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => homeIntro.classList.remove('is-arriving'));
+      });
+      window.setTimeout(() => {
+        screenTransitionPending = false;
+      }, screenTransitionDuration);
+      updateScreenButtons(true);
+    }
+
+    showIntroBtn.addEventListener('click', showIntro);
+    showSiteBtn.addEventListener('click', () => showSite());
+
+    document.querySelectorAll('header a[href^="#"]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (!document.body.classList.contains('has-home-intro')) return;
+
+        event.preventDefault();
+        const targetHash = link.getAttribute('href');
+        showSite(() => {
+          if (targetHash && targetHash !== '#') {
+            window.location.hash = targetHash;
+            const target = document.getElementById(targetHash.slice(1));
+            if (target) {
+              target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+            }
+          }
+        });
+      });
+    });
+
+    function showSiteFromReturnLink() {
+      const returnTargetId = window.location.hash.slice(1);
+      const isTopReturn = returnTargetId === 'site-top';
+      const isPolicyReturn = [
+        'privacy-return-target',
+        'terms-return-target',
+        'data-deletion-return-target'
+      ].includes(returnTargetId);
+      if (!isTopReturn && !isPolicyReturn) return;
+
+      if (document.body.classList.contains('has-home-intro')) {
+        homeIntro.classList.remove('is-leaving', 'is-arriving');
+        document.body.classList.remove('has-home-intro');
+        document.body.classList.add('site-revealed');
+        updateScreenButtons(false);
+      }
+
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          window.scrollTo(0, 0);
+        });
+      });
+    }
+
+    window.addEventListener('pageshow', showSiteFromReturnLink);
+    window.addEventListener('hashchange', showSiteFromReturnLink);
+    showSiteFromReturnLink();
 
     if (typeof CONFIG !== 'undefined' && CONFIG.WEB3FORMS_KEY) {
       document.getElementById('form-access-key').value = CONFIG.WEB3FORMS_KEY;
@@ -957,6 +1378,389 @@
     }
 
     requestAnimationFrame(animate);
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+
+    const stage = document.getElementById('orbital-3d-stage');
+    const canvas = document.getElementById('orbital-3d-canvas');
+    const closeFocusButton = document.getElementById('site-focus-close');
+    const visitSiteLink = document.getElementById('site-visit-link');
+    const reduceObjectMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const siteProjects = [
+      {
+        title: 'Aurora Estética Avançada',
+        image: './demostração_sites/Aurora_Estética_Avançada.png',
+        url: 'https://carloshenriquepalhasantos-hash.github.io/site-demo-clinica-estetica/'
+      },
+      {
+        title: 'TeamJack',
+        image: './demostração_sites/teamjack.site.png',
+        url: 'https://carloshenriquepalhasantos-hash.github.io/teamjack.site/'
+      },
+      {
+        title: 'Aulas HTML e CSS',
+        image: './demostração_sites/aulas-html-css-fundamentos-avancado.png',
+        url: 'https://carloshenriquepalhasantos-hash.github.io/aulas-html-css-fundamentos-avancado/'
+      },
+      {
+        title: 'Marcenaria MDF',
+        image: './demostração_sites/marcenaria-mdf.png',
+        url: 'https://carloshenriquepalhasantos-hash.github.io/marcenaria-mdf/'
+      }
+    ];
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 20);
+    camera.position.set(0, 0, 2.35);
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    } catch (error) {
+      console.error('Não foi possível iniciar a visualização 3D.', error);
+      stage.hidden = true;
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.5));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x34304f, 2));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.5);
+      keyLight.position.set(-1, 2, 3);
+      scene.add(keyLight);
+      const orbitRadius = new THREE.Vector2(0.52, 0.26);
+      const cardWidth = 0.68;
+      const orbitObjects = [];
+      const interactiveMeshes = [];
+      let cardFitScale = 1;
+
+      const resizeRenderer = () => {
+        const width = stage.clientWidth;
+        const height = stage.clientHeight;
+        if (!width || !height) return;
+
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        orbitRadius.x = width < height ? 0.24 : 0.52;
+        const focusViewHeight = 2 * (camera.position.z - 0.55) *
+          Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+        const focusViewWidth = focusViewHeight * camera.aspect * 0.8;
+        cardFitScale = Math.min(1, focusViewWidth / (cardWidth * 1.3));
+        orbitObjects.forEach(orbit => {
+          const mesh = orbit.userData.mesh;
+          mesh.userData.baseScale.setScalar(cardFitScale);
+          mesh.userData.selectedScale.setScalar(cardFitScale * 0.94);
+          mesh.userData.focusedScale.setScalar(cardFitScale * 1.16);
+        });
+      };
+
+      resizeRenderer();
+      const stageResizeObserver = new ResizeObserver(resizeRenderer);
+      stageResizeObserver.observe(stage);
+      window.addEventListener('resize', resizeRenderer);
+
+      const orbitCenter = new THREE.Vector3(0, -0.13, 0);
+      const focusPosition = new THREE.Vector3(0, 0, 0.55);
+      const ringPosition = new THREE.Vector3();
+      const pushedPosition = new THREE.Vector3();
+      const focusedPosition = focusPosition.clone();
+      const projectedPosition = new THREE.Vector3();
+      const closeButtonWorldPosition = new THREE.Vector3();
+      let selectedOrbit = null;
+      let focusedOrbit = null;
+      let pressedOrbit = null;
+      let pointerStartX = 0;
+      let pointerStartY = 0;
+      let pointerMoved = false;
+      let groupAngleOffset = 0;
+      let focusBlend = 0;
+      let lastTapOrbit = null;
+      let lastTapTime = 0;
+      let lastTapX = 0;
+      let lastTapY = 0;
+      let visitLinkReadyTimer = 0;
+      let focusedRotationX = 0;
+      let focusedRotationY = 0;
+      let pointerStartRotationX = 0;
+      let pointerStartRotationY = 0;
+      let stageVisible = true;
+
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+
+      function focusSite(orbit) {
+        if (focusedOrbit !== orbit) {
+          focusedPosition.copy(focusPosition);
+          focusBlend = 0;
+          focusedRotationX = 0;
+          focusedRotationY = 0;
+        }
+        focusedOrbit = orbit;
+        selectedOrbit = orbit;
+      }
+
+      function updateSelectedSiteLink() {
+        window.clearTimeout(visitLinkReadyTimer);
+        stage.classList.toggle('has-selection', Boolean(selectedOrbit));
+        stage.classList.toggle('visit-ready', Boolean(focusedOrbit));
+        if (!selectedOrbit) {
+          visitSiteLink.removeAttribute('href');
+          visitSiteLink.setAttribute('aria-label', 'Visitar site selecionado');
+          visitSiteLink.tabIndex = -1;
+          return;
+        }
+
+        visitSiteLink.href = selectedOrbit.userData.project.url;
+        visitSiteLink.setAttribute('aria-label', `Visitar ${selectedOrbit.userData.project.title}`);
+        visitSiteLink.tabIndex = focusedOrbit ? 0 : -1;
+        if (!focusedOrbit) {
+          const selection = selectedOrbit;
+          visitLinkReadyTimer = window.setTimeout(() => {
+            if (selectedOrbit !== selection || focusedOrbit) return;
+            stage.classList.add('visit-ready');
+            visitSiteLink.tabIndex = 0;
+          }, 360);
+        }
+      }
+
+      function updatePointer(event) {
+        const bounds = canvas.getBoundingClientRect();
+        pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+        pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+      }
+
+      function findOrbitAtPointer(event) {
+        updatePointer(event);
+        const intersections = raycaster.intersectObjects(interactiveMeshes, false);
+        return intersections.length ? intersections[0].object.userData.orbit : null;
+      }
+
+      canvas.addEventListener('pointerdown', event => {
+        const orbit = findOrbitAtPointer(event);
+        if (!orbit) return;
+
+        event.preventDefault();
+        pressedOrbit = orbit;
+        pointerMoved = false;
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        pointerStartRotationX = focusedRotationX;
+        pointerStartRotationY = focusedRotationY;
+        canvas.setPointerCapture(event.pointerId);
+        canvas.style.cursor = 'grabbing';
+      });
+
+      canvas.addEventListener('pointermove', event => {
+        if (pressedOrbit) {
+          if (Math.abs(event.clientX - pointerStartX) + Math.abs(event.clientY - pointerStartY) > 5) {
+            pointerMoved = true;
+          }
+          if (pointerMoved) {
+            if (focusedOrbit) {
+              if (pressedOrbit === focusedOrbit) {
+                const dragSensitivity = 0.015;
+                focusedRotationY = pointerStartRotationY +
+                  (event.clientX - pointerStartX) * dragSensitivity;
+                focusedRotationX = THREE.MathUtils.clamp(
+                  pointerStartRotationX + (event.clientY - pointerStartY) * dragSensitivity,
+                  -Math.PI / 2,
+                  Math.PI / 2
+                );
+              }
+              return;
+            }
+            const bounds = canvas.getBoundingClientRect();
+            const center = orbitCenter.clone().project(camera);
+            const centerX = bounds.left + ((center.x + 1) / 2) * bounds.width;
+            const centerY = bounds.top + ((1 - center.y) / 2) * bounds.height;
+            const visibleHeight = 2 * (camera.position.z - pressedOrbit.position.z) *
+              Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            const pixelsPerUnit = bounds.height / visibleHeight;
+            const relativeX = (event.clientX - centerX) / (orbitRadius.x * pixelsPerUnit);
+            const relativeY = (centerY - event.clientY) / (orbitRadius.y * pixelsPerUnit);
+            const targetAngle = Math.atan2(relativeY, relativeX);
+            const currentAngle = pressedOrbit.userData.angle + groupAngleOffset;
+            const angleDifference = targetAngle - currentAngle;
+            groupAngleOffset += Math.atan2(Math.sin(angleDifference), Math.cos(angleDifference));
+          }
+          return;
+        }
+
+        canvas.style.cursor = findOrbitAtPointer(event) ? 'pointer' : 'grab';
+      });
+
+      function finishPointerInteraction(event) {
+        if (!pressedOrbit) return;
+
+        if (focusedOrbit) {
+          if (pressedOrbit !== focusedOrbit && !pointerMoved) focusSite(pressedOrbit);
+          lastTapOrbit = null;
+          lastTapTime = 0;
+        } else if (pointerMoved) {
+          selectedOrbit = pressedOrbit;
+          lastTapOrbit = null;
+          lastTapTime = 0;
+        } else {
+          const now = performance.now();
+          const isDoubleTap = lastTapOrbit === pressedOrbit &&
+            now - lastTapTime < 350 &&
+            Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < 32;
+
+          if (isDoubleTap) {
+            focusSite(pressedOrbit);
+            lastTapOrbit = null;
+            lastTapTime = 0;
+          } else {
+            selectedOrbit = pressedOrbit;
+            lastTapOrbit = pressedOrbit;
+            lastTapTime = now;
+            lastTapX = event.clientX;
+            lastTapY = event.clientY;
+          }
+        }
+
+        stage.classList.toggle('is-focused', Boolean(focusedOrbit));
+        updateSelectedSiteLink();
+        canvas.setAttribute(
+          'aria-label',
+          focusedOrbit
+            ? `${focusedOrbit.userData.project.title} centralizado e reto. Arraste para girar o cartão; use o ícone de visita ou o botão X.`
+            : selectedOrbit
+              ? `${selectedOrbit.userData.project.title} selecionado. Use o ícone no centro para visitar ou clique duas vezes para centralizar.`
+              : 'Arraste os cartões para girar os sites. Clique duas vezes em um site para centralizá-lo.'
+        );
+        pressedOrbit = null;
+        canvas.style.cursor = 'grab';
+      }
+
+      canvas.addEventListener('pointerup', finishPointerInteraction);
+      canvas.addEventListener('pointercancel', finishPointerInteraction);
+
+      function closeFocusedSite() {
+        focusedOrbit = null;
+        selectedOrbit = null;
+        lastTapOrbit = null;
+        lastTapTime = 0;
+        focusedRotationX = 0;
+        focusedRotationY = 0;
+        window.clearTimeout(visitLinkReadyTimer);
+        stage.classList.remove('is-focused');
+        stage.classList.remove('has-selection');
+        stage.classList.remove('visit-ready');
+        visitSiteLink.removeAttribute('href');
+        visitSiteLink.setAttribute('aria-label', 'Visitar site selecionado');
+        visitSiteLink.tabIndex = -1;
+        canvas.setAttribute(
+          'aria-label',
+          'Arraste os cartões para girar os sites. Clique duas vezes em um site para centralizá-lo.'
+        );
+      }
+
+      closeFocusButton.addEventListener('click', closeFocusedSite);
+
+      const visibilityObserver = new IntersectionObserver(entries => {
+        stageVisible = entries[0].isIntersecting;
+      });
+      visibilityObserver.observe(stage);
+
+      const textureLoader = new THREE.TextureLoader();
+      siteProjects.forEach((project, index) => {
+        textureLoader.load(
+          project.image,
+          texture => {
+            texture.colorSpace = THREE.SRGBColorSpace;
+            texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const edgeMaterial = new THREE.MeshStandardMaterial({
+              color: 0x252039,
+              emissive: 0x3b1765,
+              emissiveIntensity: 0.35,
+              metalness: 0.35,
+              roughness: 0.38
+            });
+            const imageMaterial = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+            const materials = [
+              edgeMaterial,
+              edgeMaterial,
+              edgeMaterial,
+              edgeMaterial,
+              imageMaterial,
+              edgeMaterial
+            ];
+            const mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(cardWidth, cardWidth / 1.6, 0.025),
+              materials
+            );
+            const orbit = new THREE.Group();
+            orbit.userData.angle = -Math.PI / 2 + index * (Math.PI / 2);
+            orbit.userData.mesh = mesh;
+            orbit.userData.project = project;
+            orbit.add(mesh);
+            mesh.userData.orbit = orbit;
+            mesh.userData.baseScale = new THREE.Vector3(cardFitScale, cardFitScale, cardFitScale);
+            mesh.userData.selectedScale = new THREE.Vector3(cardFitScale * 0.94, cardFitScale * 0.94, cardFitScale * 0.94);
+            mesh.userData.focusedScale = new THREE.Vector3(cardFitScale * 1.16, cardFitScale * 1.16, cardFitScale * 1.16);
+            scene.add(orbit);
+            orbitObjects.push(orbit);
+            interactiveMeshes.push(mesh);
+          },
+          undefined,
+          error => console.error(`Falha ao carregar a imagem do site "${project.title}".`, error)
+        );
+      });
+
+      const clock = new THREE.Clock();
+      function renderScene() {
+        window.requestAnimationFrame(renderScene);
+        const delta = Math.min(clock.getDelta(), 0.05);
+        if (!stageVisible || !orbitObjects.length) return;
+
+        if (!pressedOrbit && !focusedOrbit && !reduceObjectMotion) groupAngleOffset += 0.16 * delta;
+        focusBlend = THREE.MathUtils.damp(focusBlend, focusedOrbit ? 1 : 0, 12, delta);
+
+        orbitObjects.forEach(orbit => {
+          const angle = orbit.userData.angle + groupAngleOffset;
+          const isSelected = orbit === selectedOrbit;
+          const isFocused = orbit === focusedOrbit;
+          const pushedOut = focusedOrbit && !isFocused;
+          const pushFactor = pushedOut ? 1.35 : 1;
+          ringPosition.set(
+            orbitCenter.x + Math.cos(angle) * orbitRadius.x,
+            orbitCenter.y + Math.sin(angle) * orbitRadius.y,
+            Math.sin(angle) * 0.12 + (isSelected && !isFocused ? 0.14 : 0)
+          );
+          pushedPosition.set(
+            orbitCenter.x + (ringPosition.x - orbitCenter.x) * pushFactor,
+            orbitCenter.y + (ringPosition.y - orbitCenter.y) * pushFactor,
+            ringPosition.z
+          );
+          if (isFocused) {
+            orbit.position.copy(ringPosition).lerp(focusedPosition, focusBlend);
+          } else {
+            orbit.position.copy(pushedPosition.lerp(ringPosition, 1 - focusBlend));
+          }
+          orbit.rotation.y = Math.sin(angle) * 0.3 * (isFocused ? 1 - focusBlend : 1) +
+            (isFocused ? focusedRotationY : 0);
+          orbit.rotation.x = Math.cos(angle) * 0.1 * (isFocused ? 1 - focusBlend : 1) +
+            (isFocused ? focusedRotationX : 0);
+
+          const mesh = orbit.userData.mesh;
+          const targetScale = isFocused
+            ? mesh.userData.focusedScale
+            : isSelected ? mesh.userData.selectedScale : mesh.userData.baseScale;
+          mesh.scale.lerp(targetScale, 0.14);
+        });
+
+        renderer.render(scene, camera);
+      }
+
+      renderScene();
+    }
   </script>
 </body>
 </html>
